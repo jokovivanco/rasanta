@@ -1,13 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import {
-  LayoutDashboard,
-  Package,
-  Settings,
-  ShoppingCart,
-  Store,
-  TicketSlash,
-  Warehouse,
-} from "lucide-react";
+import { Settings, Store } from "lucide-react";
 
 import {
   Sidebar,
@@ -21,40 +13,8 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-
-const menuItems = [
-  {
-    title: "Dashboard",
-    url: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "My Store",
-    url: "/my-store",
-    icon: Store,
-  },
-  {
-    title: "Product",
-    url: "/products",
-    icon: Package,
-  },
-  {
-    title: "Inventory",
-    url: "/inventory",
-    icon: Warehouse,
-  },
-
-  {
-    title: "Orders",
-    url: "/orders",
-    icon: ShoppingCart,
-  },
-  {
-    title: "Supports",
-    url: "/supports",
-    icon: TicketSlash,
-  },
-];
+import { menuItems } from "@/constants/menu-items";
+import { Separator } from "./ui/separator";
 
 export function AppSidebar() {
   const routerState = useRouterState();
@@ -62,7 +22,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="offcanvas">
-      <SidebarHeader>
+      <SidebarHeader className="h-(--header-height)">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
@@ -81,6 +41,7 @@ export function AppSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
+      <Separator />
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
