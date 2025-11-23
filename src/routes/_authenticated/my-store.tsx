@@ -11,6 +11,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { storeKeys } from "@/lib/tanstack/query/keys";
 import { fetchStores } from "@/lib/tanstack/query/services";
 import type { Store } from "@/types/store";
+import { AddStoreDialog } from "@/components/dialogs/add-store-dialog";
 
 export const Route = createFileRoute("/_authenticated/my-store")({
   component: RouteComponent,
@@ -20,32 +21,28 @@ function RouteComponent() {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<keyof Store | undefined>();
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isLoading,
-  } = useInfiniteQuery({
-    queryKey: storeKeys.list({ search: debouncedSearch, sortBy, sortOrder }),
-    queryFn: ({ pageParam }) =>
-      fetchStores({
-        cursor: pageParam,
-        limit: 10,
-        search: debouncedSearch,
-        sortBy,
-        sortOrder,
-      }),
-    initialPageParam: 0,
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
-  });
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
+    useInfiniteQuery({
+      queryKey: storeKeys.list({ search: debouncedSearch, sortBy, sortOrder }),
+      queryFn: ({ pageParam }) =>
+        fetchStores({
+          cursor: pageParam,
+          limit: 10,
+          search: debouncedSearch,
+          sortBy,
+          sortOrder,
+        }),
+      initialPageParam: 0,
+      getNextPageParam: (lastPage) => lastPage.nextCursor,
+    });
 
   const flattenedData = useMemo(
     () => data?.pages.flatMap((page) => page.data) ?? [],
-    [data],
+    [data]
   );
 
   const columns: ColumnDef<Store>[] = useMemo(
@@ -75,42 +72,22 @@ function RouteComponent() {
         enableSorting: true,
       },
       {
-        accessorKey: "address",
-        header: () => <DataTableColumnHeader title="Address" />,
+        accessorKey: "storeUrl",
+        header: () => <DataTableColumnHeader title="Store URL" />,
         cell: ({ row }) => (
-          <span className="font-normal">{row.original.address}</span>
-        ),
-        enableSorting: true,
-      },
-      {
-        accessorKey: "city",
-        header: () => <DataTableColumnHeader title="City" />,
-        cell: ({ row }) => (
-          <span className="font-normal">{row.original.city}</span>
-        ),
-        enableSorting: true,
-      },
-      {
-        accessorKey: "province",
-        header: () => <DataTableColumnHeader title="Province" />,
-        cell: ({ row }) => (
-          <span className="font-normal">{row.original.province}</span>
-        ),
-        enableSorting: true,
-      },
-      {
-        accessorKey: "postalCode",
-        header: () => <DataTableColumnHeader title="Postal Code" />,
-        cell: ({ row }) => (
-          <span className="font-normal">{row.original.postalCode}</span>
-        ),
-        enableSorting: true,
-      },
-      {
-        accessorKey: "phone",
-        header: () => <DataTableColumnHeader title="Phone" />,
-        cell: ({ row }) => (
-          <span className="font-normal">{row.original.phone}</span>
+          <a
+            href={row.original.storeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 border-slate-300 bg-primary text-primary-foreground"
+            >
+              View Store
+            </Button>
+          </a>
         ),
         enableSorting: true,
       },
@@ -118,7 +95,7 @@ function RouteComponent() {
         id: "actions",
         header: () => <DataTableColumnHeader title="Action" />,
         cell: () => (
-          <div className="flex justify-center">
+          <div className="flex justify-start">
             <Button variant="ghost" size="sm" className="size-9 p-0">
               <MoreHorizontal className="size-4" />
             </Button>
@@ -127,7 +104,7 @@ function RouteComponent() {
         enableSorting: false,
       },
     ],
-    [],
+    []
   );
 
   const handleSortingChange = (sorting: { id: string; desc: boolean }[]) => {
@@ -153,11 +130,19 @@ function RouteComponent() {
             className="w-full rounded-lg border-2 border-slate-300 bg-slate-50 py-2.5 pl-8 pr-3 text-sm placeholder:text-slate-400 placeholder:opacity-50"
           />
         </div>
-        <Button className="flex items-center gap-1 rounded-lg bg-slate-800 px-4 py-3 text-lg hover:bg-slate-700">
+        <Button
+          onClick={() => setIsAddDialogOpen(true)}
+          className="flex items-center gap-1 rounded-lg bg-slate-800 px-4 py-3 text-lg hover:bg-slate-700"
+        >
           <Plus className="size-5" />
           Add Store
         </Button>
       </div>
+
+      <AddStoreDialog
+        open={isAddDialogOpen}
+        onOpenChange={setIsAddDialogOpen}
+      />
 
       <DataTable
         columns={columns}

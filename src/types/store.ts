@@ -3,11 +3,7 @@ export interface Store {
   storeId: string;
   name: string;
   source: "Individual" | "Shopify";
-  address: string;
-  city: string;
-  province: string;
-  postalCode: string;
-  phone: string;
+  storeUrl: string;
 }
 
 export interface StoreListParams {
