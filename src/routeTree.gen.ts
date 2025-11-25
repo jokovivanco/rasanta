@@ -13,11 +13,12 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedSupportsRouteImport } from './routes/_authenticated/supports'
-import { Route as AuthenticatedProductsRouteImport } from './routes/_authenticated/products'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedMyStoreRouteImport } from './routes/_authenticated/my-store'
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedProductsIndexRouteImport } from './routes/_authenticated/products/index'
+import { Route as AuthenticatedProductsAddRouteImport } from './routes/_authenticated/products/add'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -36,11 +37,6 @@ const IndexRoute = IndexRouteImport.update({
 const AuthenticatedSupportsRoute = AuthenticatedSupportsRouteImport.update({
   id: '/supports',
   path: '/supports',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedProductsRoute = AuthenticatedProductsRouteImport.update({
-  id: '/products',
-  path: '/products',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
@@ -63,6 +59,18 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedProductsIndexRoute =
+  AuthenticatedProductsIndexRouteImport.update({
+    id: '/products/',
+    path: '/products/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedProductsAddRoute =
+  AuthenticatedProductsAddRouteImport.update({
+    id: '/products/add',
+    path: '/products/add',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -71,8 +79,9 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof AuthenticatedInventoryRoute
   '/my-store': typeof AuthenticatedMyStoreRoute
   '/orders': typeof AuthenticatedOrdersRoute
-  '/products': typeof AuthenticatedProductsRoute
   '/supports': typeof AuthenticatedSupportsRoute
+  '/products/add': typeof AuthenticatedProductsAddRoute
+  '/products': typeof AuthenticatedProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -81,8 +90,9 @@ export interface FileRoutesByTo {
   '/inventory': typeof AuthenticatedInventoryRoute
   '/my-store': typeof AuthenticatedMyStoreRoute
   '/orders': typeof AuthenticatedOrdersRoute
-  '/products': typeof AuthenticatedProductsRoute
   '/supports': typeof AuthenticatedSupportsRoute
+  '/products/add': typeof AuthenticatedProductsAddRoute
+  '/products': typeof AuthenticatedProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -93,8 +103,9 @@ export interface FileRoutesById {
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/my-store': typeof AuthenticatedMyStoreRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
-  '/_authenticated/products': typeof AuthenticatedProductsRoute
   '/_authenticated/supports': typeof AuthenticatedSupportsRoute
+  '/_authenticated/products/add': typeof AuthenticatedProductsAddRoute
+  '/_authenticated/products/': typeof AuthenticatedProductsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,8 +116,9 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/my-store'
     | '/orders'
-    | '/products'
     | '/supports'
+    | '/products/add'
+    | '/products'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -115,8 +127,9 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/my-store'
     | '/orders'
-    | '/products'
     | '/supports'
+    | '/products/add'
+    | '/products'
   id:
     | '__root__'
     | '/'
@@ -126,8 +139,9 @@ export interface FileRouteTypes {
     | '/_authenticated/inventory'
     | '/_authenticated/my-store'
     | '/_authenticated/orders'
-    | '/_authenticated/products'
     | '/_authenticated/supports'
+    | '/_authenticated/products/add'
+    | '/_authenticated/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -166,13 +180,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSupportsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/products': {
-      id: '/_authenticated/products'
-      path: '/products'
-      fullPath: '/products'
-      preLoaderRoute: typeof AuthenticatedProductsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/orders': {
       id: '/_authenticated/orders'
       path: '/orders'
@@ -201,6 +208,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/products/': {
+      id: '/_authenticated/products/'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof AuthenticatedProductsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/products/add': {
+      id: '/_authenticated/products/add'
+      path: '/products/add'
+      fullPath: '/products/add'
+      preLoaderRoute: typeof AuthenticatedProductsAddRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -209,8 +230,9 @@ interface AuthenticatedRouteChildren {
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedMyStoreRoute: typeof AuthenticatedMyStoreRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
-  AuthenticatedProductsRoute: typeof AuthenticatedProductsRoute
   AuthenticatedSupportsRoute: typeof AuthenticatedSupportsRoute
+  AuthenticatedProductsAddRoute: typeof AuthenticatedProductsAddRoute
+  AuthenticatedProductsIndexRoute: typeof AuthenticatedProductsIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -218,8 +240,9 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedMyStoreRoute: AuthenticatedMyStoreRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
-  AuthenticatedProductsRoute: AuthenticatedProductsRoute,
   AuthenticatedSupportsRoute: AuthenticatedSupportsRoute,
+  AuthenticatedProductsAddRoute: AuthenticatedProductsAddRoute,
+  AuthenticatedProductsIndexRoute: AuthenticatedProductsIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

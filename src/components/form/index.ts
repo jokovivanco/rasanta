@@ -1,3 +1,10 @@
 export { FormField } from "./form-field";
 export { TextField } from "./text-field";
 export { RadioGroupField } from "./radio-group-field";
+export { SelectField } from "./select-field";
+export { TextareaField } from "./textarea-field";
+export { NumberField } from "./number-field";
+export { FileUploadField } from "./file-upload-field";
+export { CheckboxField } from "./checkbox-field";
+export { DynamicOptionsField, type ProductOption } from "./dynamic-options-field";
+export { StockVariantTable, type StockVariant } from "./stock-variant-table";
